@@ -1,0 +1,37 @@
+services:
+  shop:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: https://${DOMAIN:?Dien ten mien that vao DOMAIN trong .env}
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_PATH: /app/server-data/shop.sqlite
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-nhoc41551@gmail.com}
+      GMAIL_USER: ${GMAIL_USER:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      ZALO_BOT_TOKEN: ${ZALO_BOT_TOKEN:-}
+      ZALO_OWNER_CHAT_ID: ${ZALO_OWNER_CHAT_ID:-}
+      TRUST_PROXY: "true"
+    volumes:
+      - shop_data:/app/server-data
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Dien ten mien that vao DOMAIN trong .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - shop
+volumes:
+  shop_data:
+  caddy_data:
+  caddy_config:

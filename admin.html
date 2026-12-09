@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow">
+  <title>Quản trị | TH luxsury</title><link rel="icon" href="images/favicon.svg"><link rel="stylesheet" href="css/admin.css?v=b9d824700890"><link rel="stylesheet" href="css/contact-form.css?v=177c03ec7369"><script src="js/store-assets.js?v=15594e484863" defer></script><script src="js/webchu-bridge.js" defer></script><script src="js/admin.js?v=45599f60df80" defer></script>
+</head>
+<body class="admin-body">
+  <div class="admin-login-shell" id="admin-auth"><div class="admin-login-card"><a class="admin-logo" href="/">TH luxsury <span>♡</span></a><span class="admin-kicker">KHÔNG GIAN QUẢN TRỊ</span><h1 class="admin-login-title">Chăm chút từng đơn hàng.</h1><span class="admin-muted">Đăng nhập bằng tài khoản quản trị của cửa hàng.</span>
+    <form id="admin-login-form" class="admin-form"><label class="admin-field">Email<input type="email" name="email" value="nhoc41551@gmail.com" autocomplete="username" required maxlength="120"></label><label class="admin-field">Mật khẩu<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label><span class="admin-feedback" id="admin-login-feedback" role="alert" hidden></span><button class="admin-button admin-primary" type="submit">Đăng nhập quản trị →</button></form>
+    <span class="admin-login-help">Lần đầu sử dụng: tạo tài khoản quản trị bằng lệnh <code>npm run admin:setup</code> trên máy chủ. Thông tin đăng nhập được lưu trong file riêng, không đặt trong website.</span><a class="admin-text-link" href="/">← Về cửa hàng</a>
+  </div></div>
+  <div class="admin-app" id="admin-app" hidden>
+    <aside class="admin-sidebar"><a class="admin-logo" href="/admin">TH luxsury <span>♡</span></a><span class="admin-sidebar-caption">VẬN HÀNH CỬA HÀNG</span><nav class="admin-nav" aria-label="Quản trị"><button data-tab="dashboard">◈ <span>Tổng quan</span></button><button data-tab="orders">▤ <span>Đơn hàng</span></button><button data-tab="products">▦ <span>Sản phẩm & tồn kho</span></button><button data-tab="customers">♧ <span>Khách hàng</span></button><button data-tab="contacts">✉ <span>Lời nhắn</span></button><button data-tab="messages">✉ <span>Email & thông báo</span></button><button data-tab="settings">⚙ <span>Thiết lập cửa hàng</span></button><button data-tab="password">⌑ <span>Đổi mật khẩu</span></button></nav><a class="admin-store-link" href="/" target="_blank" rel="noopener noreferrer">Mở cửa hàng ↗</a><span class="admin-sidebar-note">Giấy mềm. Bỉm êm.<br>Quản lý thật rõ ràng.</span></aside>
+    <main class="admin-main"><header class="admin-topbar"><span class="admin-breadcrumb">Cửa hàng / <strong id="admin-current-tab">Tổng quan</strong></span><div class="admin-user-area"><span id="admin-user-name"></span><button class="admin-button admin-small" id="admin-logout">Đăng xuất</button></div></header><div class="admin-content" id="admin-content" aria-live="polite"></div></main>
+  </div>
+  <dialog class="admin-order-dialog" id="admin-order-dialog"><div class="admin-dialog-heading"><h2>Chi tiết đơn hàng</h2><button class="admin-icon-button" type="button" id="admin-close-order" aria-label="Đóng chi tiết đơn">×</button></div><div id="admin-order-content"></div></dialog><div class="admin-toast" id="admin-toast" role="status" hidden></div>
+</body></html>

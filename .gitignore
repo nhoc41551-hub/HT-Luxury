@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+server-data/
+node_modules/
+tmp/
+debug.log
+public-site/
