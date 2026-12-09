@@ -30,5 +30,6 @@ const storeConfig = Object.freeze({
   // Để dùng mô hình AI thật: kết nối máy chủ cùng tên miền, nhận POST JSON
   // {message, history, context} và trả JSON {reply}. Không đặt khóa API trong HTML/JS.
   // Để trống: trợ lý tự động chỉ trả lời theo danh mục và thông tin cửa hàng.
-  chatEndpoint: ''
+  chatEndpoint: '',
+  apiBaseUrl: ''
 });

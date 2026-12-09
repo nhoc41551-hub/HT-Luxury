@@ -26,7 +26,12 @@ export async function createShopServer({env=process.env,root=defaultRoot,fetchIm
   const limits=new Map();
   const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.ico':'image/x-icon'};
   const json=(res,status,body,extraHeaders={})=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extraHeaders});res.end(JSON.stringify(body));};
-  const webchuCors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type'};
+  const allowedOrigins=new Set([origin,...String(env.ALLOWED_ORIGINS||'').split(',').map(value=>value.trim()).filter(Boolean)]);
+  const corsHeaders=req=>{
+    const requestOrigin=String(req.headers.origin||'');
+    if(!allowedOrigins.has(requestOrigin))return {};
+    return {'Access-Control-Allow-Origin':requestOrigin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, PATCH, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-Order-Token','Vary':'Origin'};
+  };
   const inferWebchuCategory=name=>{const s=String(name||'').toLowerCase();if(s.includes('bỉm')||s.includes('tã'))return 'Bỉm';if(s.includes('sữa'))return 'Sữa';if(s.includes('giấy')||s.includes('khăn'))return 'Giấy & Khăn ướt';if(s.includes('combo'))return 'Combo';return 'Khác';};
   const webchuOrderPayload=(order,eventType='order',extra={})=>({
     eventType,
@@ -52,7 +57,7 @@ export async function createShopServer({env=process.env,root=defaultRoot,fetchIm
   const requireUser=req=>{const user=accounts.session(identity(req));if(!user)throw new OrderError('Vui lòng đăng nhập.',401,'LOGIN_REQUIRED');return user;};
   function requireAdmin(req){const user=requireUser(req);if(user.role!=='admin')throw new OrderError('Bạn chưa có quyền quản trị.',403,'FORBIDDEN');if(user.mustChangePassword)throw new OrderError('Cần đổi mật khẩu quản trị ban đầu.',403,'PASSWORD_CHANGE_REQUIRED');return user;}
   async function readJSON(req){
-    if(req.headers.origin!==origin||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))throw new OrderError('Yêu cầu không hợp lệ.',403,'ORIGIN_NOT_ALLOWED');
+    if(!allowedOrigins.has(String(req.headers.origin||''))||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))throw new OrderError('Yêu cầu không hợp lệ.',403,'ORIGIN_NOT_ALLOWED');
     let length=0;const chunks=[];for await(const chunk of req){length+=chunk.length;if(length>65536)throw new OrderError('Dữ liệu quá lớn.',413);chunks.push(chunk);}
     try{const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(!body||Array.isArray(body)||typeof body!=='object')throw new Error();return body;}catch{throw new OrderError('Dữ liệu JSON chưa hợp lệ.');}
   }
@@ -81,16 +86,15 @@ export async function createShopServer({env=process.env,root=defaultRoot,fetchIm
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(html);
   }
   const server=http.createServer(async(req,res)=>{
+    Object.entries(corsHeaders(req)).forEach(([key,value])=>res.setHeader(key,value));
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');res.setHeader('X-Frame-Options','DENY');
     if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000');
     try{
       const url=new URL(req.url,origin);let path;try{path=decodeURIComponent(url.pathname);}catch{throw new OrderError('Đường dẫn không hợp lệ.');}
       const method=req.method;
       if(path.startsWith('/api/')){
-        if(path==='/api/webchu/events'){
-          if(method==='OPTIONS'){res.writeHead(204,webchuCors);return res.end();}
-          if(method==='GET'){const shop=store.readSetting('shop');return json(res,200,{online:true,shopName:shop.name,events:store.listWebchuEvents(100)},webchuCors);}
-        }
+        if(method==='OPTIONS'){res.writeHead(204,corsHeaders(req));return res.end();}
+        if(path==='/api/webchu/events'&&method==='GET'){const shop=store.readSetting('shop');return json(res,200,{online:true,shopName:shop.name,events:store.listWebchuEvents(100)});}
         rate(req,path);
         if(path==='/api/catalog'&&method==='GET')return json(res,200,commerce.publicCatalog());
         if(path==='/api/contact'&&method==='POST'){const result=contacts.submit(await readJSON(req));void notifications.processQueue();return json(res,202,result);}

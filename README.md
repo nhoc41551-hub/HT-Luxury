@@ -93,6 +93,21 @@ Tài liệu dịch vụ: [Resend API](https://resend.com/docs/api-reference/emai
 
 ## Đưa lên tên miền HTTPS
 
+### Dùng frontend GitHub Pages với máy chủ riêng
+
+GitHub Pages chỉ chạy HTML/CSS/JS, không chạy Node.js hoặc SQLite. Nếu frontend ở `nhoc41551-hub.github.io/HT-Luxury`, cần đặt máy chủ này trên một dịch vụ chạy Node (Render, Railway, VPS hoặc máy chủ riêng) và dùng URL HTTPS của máy chủ đó.
+
+Trong `js/store-config.js` (và bản đã build trong `public-site/js/store-config.js`), đặt `apiBaseUrl` thành URL backend, ví dụ `https://api.example.com`. Trên backend đặt:
+
+```env
+PUBLIC_ORIGIN=https://api.example.com
+ALLOWED_ORIGINS=https://nhoc41551-hub.github.io
+```
+
+Sau đó chạy `npm run build:static` rồi đẩy thư mục `public-site` lên GitHub Pages. Đơn hàng và địa chỉ sẽ được POST vào `/api/orders`, lưu trong SQLite và gửi thông báo theo cấu hình Gmail/Zalo trên máy chủ. URL GitHub Pages `maychu-HT-luxury` chỉ dùng làm `apiBaseUrl` nếu nó thực sự là backend có API; một GitHub Pages tĩnh sẽ không nhận được đơn.
+
+Có thể chạy `Ket-noi-website.cmd`: lệnh sẽ hỏi URL backend và origin frontend, tự cập nhật `apiBaseUrl` ở cả bản nguồn và `public-site`, cập nhật `ALLOWED_ORIGINS` trong `.env`, rồi mở máy chủ local.
+
 Chuẩn bị hosting hỗ trợ Node 24 và ổ đĩa bền vững, hoặc VPS có Docker Compose. Bạn cần tên miền thật; dự án không tự mua tên miền hoặc đăng ký hosting.
 
 Với Docker: điền `DOMAIN` vào `.env`, trỏ DNS tên miền về VPS và mở cổng 80/443. Sau đó:

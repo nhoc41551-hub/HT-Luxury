@@ -3,8 +3,10 @@
 const shopPlatform={online:false,loaded:false,settings:null,emailEnabled:false};
 async function shopApi(path,{method='GET',body,token}={}){
   if(!/^https?:$/.test(location.protocol))throw Object.assign(new Error('Mở website qua địa chỉ máy chủ để sử dụng tính năng này.'),{code:'OFFLINE'});
+  const apiBase=String(storeConfig.apiBaseUrl||'').trim().replace(/\/$/,'');
+  const requestUrl=apiBase?new URL(path,apiBase+'/').href:path;
   const headers={};if(body)headers['Content-Type']='application/json';if(token)headers['X-Order-Token']=token;
-  const response=await fetch(path,{method,credentials:'same-origin',headers,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)});
+  const response=await fetch(requestUrl,{method,credentials:apiBase?'include':'same-origin',headers,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Object.assign(new Error(data.message||'Chưa kết nối được cửa hàng. Bạn thử lại nhé.'),{code:data.error||'REQUEST_FAILED',status:response.status});
   return data;
