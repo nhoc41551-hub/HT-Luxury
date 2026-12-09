@@ -85,9 +85,6 @@ function setShopView(view) {
   $('#product-page').hidden = view !== 'product';
   $('#category-intro').hidden = view !== 'catalog';
   $('#products').hidden = !['home', 'catalog'].includes(view);
-  $('#checkout-page').hidden = view !== 'checkout';
-  $('#receipt-page').hidden = view !== 'receipt';
-  $('#orders-page').hidden = view !== 'orders';
   $('#collections').hidden = !['home', 'collections'].includes(view);
   $('#offers-page').hidden = view !== 'offers';
   $('#parents-page').hidden = view !== 'parents';
@@ -99,7 +96,7 @@ function setShopView(view) {
 
 function updateShopNavigation(category = state.category) {
   const view=document.body.dataset.view;
-  const section=view==='home'?'home':view==='offers'?'offers':['parents','guide'].includes(view)?'journal':view==='orders'?'orders':view==='collections'||getRouteCollection()?'collections':['catalog','product'].includes(view)?(['diaper','pants','tape'].includes(category)?'diaper':['tissue','paper','wipes'].includes(category)?'tissue':'collections'):'';
+  const section=view==='home'?'home':view==='offers'?'offers':['parents','guide'].includes(view)?'journal':view==='collections'||getRouteCollection()?'collections':['catalog','product'].includes(view)?(['diaper','pants','tape'].includes(category)?'diaper':['tissue','paper','wipes'].includes(category)?'tissue':'collections'):'';
   document.querySelectorAll('.nav-inner > a').forEach(link => {
     const active=Boolean(section&&link.dataset.navSection===section);
     link.classList.toggle('active',active);
@@ -124,15 +121,6 @@ function applyShopRoute() {
     document.title = 'Bộ sưu tập | TH luxsury';
     updateShopNavigation();
     window.scrollTo({top:0, behavior:'instant'});
-    return;
-  }
-  if (hash === '#checkout' || hash === '#orders' || hash.startsWith('#receipt/')) {
-    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
-    if (hash === '#checkout') { setShopView('checkout'); renderCheckout(); }
-    else if (hash === '#orders') { setShopView('orders'); renderOrders(); }
-    else { setShopView('receipt'); renderReceipt(hash.slice(9).split('?')[0]); }
-    updateShopNavigation();
-    window.scrollTo({top: 0, behavior: 'instant'});
     return;
   }
   const categoryRoute = hash.match(/^#category\/([a-z]+)$/);
@@ -189,14 +177,14 @@ function renderProductPage(product) {
       <div class="product-detail-copy">
         <span class="eyebrow">${(product.brand || 'Mây Bé').toUpperCase()} · ${product.line.toUpperCase()}</span>
         <h1 class="heading-1 product-page-heading" id="product-page-title">${product.name}</h1>
-        <div class="detail-rating"><span class="detail-stock">${product.priceConfirmed?(product.stock>0?'Còn hàng':'Hết hàng'):'Shop đang chốt giá và tồn kho'}</span></div>
-        <div class="detail-price-panel"><div class="price-row"><span class="price detail-price">${money(product.price)}</span></div><span class="detail-saving">${product.priceConfirmed?'Giá bán cho mỗi '+escapeHtml(product.unit):'Giá tham khảo · Sản phẩm chưa mở bán'}</span></div>
+        <div class="detail-rating"><span class="detail-stock">Liên hệ Zalo / SMS để kiểm tra còn hàng</span></div>
+        <div class="detail-price-panel"><div class="price-row"><span class="price detail-price">${money(product.price)}</span></div><span class="detail-saving">${product.priceConfirmed?'Giá bán cho mỗi '+escapeHtml(product.unit):'Giá tham khảo · Shop xác nhận khi liên hệ'}</span></div>
         <span class="text-block detail-description">${product.description}</span>
         <span class="detail-option-label">Quy cách sản phẩm</span><div class="detail-options">${product.tags.map(tag => `<span class="detail-option">${tag}</span>`).join('')}<span class="detail-option">${product.unit}</span></div>
         <label class="detail-option-label" for="detail-quantity">Số lượng</label><div class="detail-quantity"><button type="button" data-detail-qty="-1" aria-label="Giảm số lượng">−</button><input class="quantity-input" id="detail-quantity" type="number" value="1" min="1" max="99" inputmode="numeric" aria-label="Số lượng mua"><button type="button" data-detail-qty="1" aria-label="Tăng số lượng">+</button></div>
-        <div class="detail-actions"><button class="button button-primary" data-detail-add="${product.id}" ${shopPlatform.online&&!canBuyProduct(product)?"disabled":""}><svg class="icon"><use href="#i-bag"/></svg> Thêm vào giỏ</button><button class="button button-outline" data-buy-now="${product.id}" ${shopPlatform.online&&!canBuyProduct(product)?"disabled":""}>Mua ngay →</button><button class="favorite-button detail-favorite" data-favorite="${product.id}" aria-label="Yêu thích sản phẩm" aria-pressed="${favorites.has(product.id)}"><svg class="icon"><use href="#i-heart"/></svg></button></div>
+        <div class="detail-actions"><button class="button button-primary" data-detail-add="${product.id}" ><svg class="icon"><use href="#i-bag"/></svg> Thêm vào giỏ</button><button class="button button-outline" data-buy-now="${product.id}" >Liên hệ đặt hàng →</button><button class="favorite-button detail-favorite" data-favorite="${product.id}" aria-label="Yêu thích sản phẩm" aria-pressed="${favorites.has(product.id)}"><svg class="icon"><use href="#i-heart"/></svg></button></div>
         <div class="detail-perks"><span><svg class="icon"><use href="#i-truck"/></svg> Freeship từ ${money(getShopSettings().freeShippingFrom)}</span><span><svg class="icon"><use href="#i-return"/></svg> Đổi trả theo chính sách</span></div>
-        <span class="text-block detail-demo-note">${product.priceConfirmed?"Giá do cửa hàng cập nhật.":"Giá tham khảo, chưa mở bán."} ${product.source ? `<a class="manufacturer-source" href="${product.source}" target="_blank" rel="noopener noreferrer">Thông tin từ ${product.brand} ↗</a>` : 'Vui lòng đối chiếu thông tin nhãn hàng và nguồn gốc với shop trước khi mua.'}</span>
+        <span class="text-block detail-demo-note">${product.priceConfirmed?"Giá do cửa hàng cập nhật.":"Giá tham khảo, shop sẽ xác nhận khi liên hệ."} ${product.source ? `<a class="manufacturer-source" href="${product.source}" target="_blank" rel="noopener noreferrer">Thông tin từ ${product.brand} ↗</a>` : 'Vui lòng đối chiếu thông tin nhãn hàng và nguồn gốc với shop trước khi mua.'}</span>
       </div>
     </div>
     <div class="product-information"><div class="product-info-tabs" role="tablist" aria-label="Thông tin sản phẩm"><button class="product-info-tab is-active" id="description-tab" role="tab" aria-selected="true" aria-controls="product-description-panel" data-product-tab="description">Mô tả sản phẩm</button><button class="product-info-tab" id="specs-tab" role="tab" aria-selected="false" aria-controls="product-specs-panel" data-product-tab="specs" tabindex="-1">Thông tin chi tiết</button><button class="product-info-tab" id="shipping-tab" role="tab" aria-selected="false" aria-controls="product-shipping-panel" data-product-tab="shipping" tabindex="-1">Giao hàng & đổi trả</button></div>
@@ -221,10 +209,10 @@ function detailQuantity() {
 
 function addProductQuantity(id, quantity) {
   const product=products.find(p=>p.id===id);
-  if(!canBuyProduct(product)){toast('Sản phẩm chưa mở bán hoặc đã hết hàng.');return false;}
+  if(!product)return false;
   const item = cart.find(item => item.id === id);
-  if ((item?.qty || 0) + quantity > maxCartQuantity(product)) {
-    toast('Số lượng vượt giới hạn hoặc tồn kho hiện tại.');
+  if ((item?.qty || 0) + quantity > 99) {
+    toast('Ba mẹ chọn tối đa 99 sản phẩm mỗi loại nhé.');
     return false;
   }
   if (item) item.qty += quantity;
@@ -268,7 +256,7 @@ document.addEventListener('click', event => {
   if (button.dataset.detailAdd || button.dataset.buyNow) {
     const quantity = detailQuantity();
     if (quantity && addProductQuantity(Number(button.dataset.detailAdd || button.dataset.buyNow), quantity)) {
-      if (button.dataset.buyNow) navigateShop('#checkout');
+      if (button.dataset.buyNow) navigateShop('#contact');
       else toast('Đã thêm ' + quantity + ' sản phẩm vào giỏ ♡');
     }
   }

@@ -14,7 +14,6 @@ async function versionAssets(html){
 }
 const source=await versionAssets(await readFile(resolve(root,'index.html'),'utf8'));
 await writeFile(resolve(root,'index.html'),source,'utf8');
-await writeFile(resolve(root,'admin.html'),await versionAssets(await readFile(resolve(root,'admin.html'),'utf8')),'utf8');
 for(const page of sitePages){
   await writeFile(resolve(root,page.file),renderSitePage(source,'/'+page.file),'utf8');
 }

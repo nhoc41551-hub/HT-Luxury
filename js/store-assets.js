@@ -17,8 +17,6 @@ function storeImageUrl(path){
   return safe?new URL(safe,storeImagesRoot).href:'';
 }
 function storeImagePath(img){
-  // Mã thanh toán là dữ liệu giao dịch, tuyệt đối không thay bằng ảnh minh họa.
-  if(img.hasAttribute('data-bank-qr'))return null;
   if(img.dataset.storeImage)return safeStoreImagePath(img.dataset.storeImage);
   const src=img.getAttribute('src')||'';
   if(/^\/?images\//.test(src))return safeStoreImagePath(src);

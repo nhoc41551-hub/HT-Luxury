@@ -1,10 +1,10 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
-import { loadShop } from './orders.mjs';
+import { loadCatalog } from './catalog-data.mjs';
 
 // Không sửa ảnh gốc: đóng gói đúng byte ảnh để chỉ nạp khi đường dẫn ảnh bị lỗi.
 export async function buildImageFallbacks(root){
-  const shop=await loadShop(root);
+  const shop=await loadCatalog(root);
   const paths=[...new Set([...shop.products.map(product=>product.image),'hero-baby.png'])];
   const imageRoot=resolve(root,'images'),output=resolve(root,'js','image-data');
   await mkdir(output,{recursive:true});

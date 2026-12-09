@@ -5,7 +5,6 @@ export const sitePages=Object.freeze([
   {file:'giay-khan-uot.html',route:'#category/tissue',title:'Giấy & khăn ướt'},
   {file:'uu-dai.html',route:'#offers',title:'Ưu đãi hôm nay'},
   {file:'goc-ba-me.html',route:'#journal',title:'Góc của ba mẹ'},
-  {file:'don-hang.html',route:'#orders',title:'Đơn hàng & biên lai',private:true},
   {file:'bai-viet.html',route:'#journal',title:'Cẩm nang cho ba mẹ'}
 ]);
 export const findSitePage=path=>sitePages.find(page=>'/'+page.file===path);

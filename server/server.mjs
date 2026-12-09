@@ -1,20 +1,32 @@
-import { resolve } from 'node:path';
+/* Máy chủ xem trước bản web tĩnh, không lưu đơn hoặc xử lý thanh toán. */
+import http from 'node:http';
+import { readFile, realpath } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { watchFile, unwatchFile } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { parseEnv } from 'node:util';
-import { createShopServer } from './http.mjs';
-export { createShopServer } from './http.mjs';
+import { staticFiles } from './build-static.mjs';
 
-if(typeof process!=='undefined' && process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  const app=await createShopServer();
-  const envFile=resolve(import.meta.dirname,'../.env'),mailKeys=['GMAIL_USER','GMAIL_APP_PASSWORD','RESEND_API_KEY','EMAIL_FROM'];let fileKeys=new Set();
-  const reloadMail=async(send=false)=>{
-    try{const values=parseEnv(await readFile(envFile,'utf8'));for(const key of mailKeys){if(Object.hasOwn(values,key))process.env[key]=values[key];else if(fileKeys.has(key))process.env[key]='';}fileKeys=new Set(mailKeys.filter(key=>Object.hasOwn(values,key)));if(send)void app.notifications.processQueue();}
-    catch(error){if(error.code!=='ENOENT')console.error('Chưa đọc được cấu hình email. Kiểm tra tệp .env trên máy chủ.');}
-  };
-  await reloadMail();watchFile(envFile,{interval:1500,persistent:false},()=>void reloadMail(true));app.server.once('close',()=>unwatchFile(envFile));
-  app.server.once('error',async error=>{console.error(error.code==='EADDRINUSE'?'Cửa hàng đã có máy chủ ở cổng này. Mở '+app.origin:'Chưa khởi động được máy chủ: '+error.message);await app.close();process.exitCode=error.code==='EADDRINUSE'?0:1;});
-  app.server.listen(app.port,app.host,()=>console.log('TH luxsury: '+app.origin+' · Quản trị: '+app.origin+'/admin'));
-  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,async()=>{await app.close();process.exit(0);});
+export async function createPreviewServer(root=resolve(import.meta.dirname,'..')){
+  root=await realpath(root);
+  const allowed=new Set(await staticFiles(root));
+  const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg'};
+  return http.createServer(async(req,res)=>{
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('Cache-Control','no-cache');
+    try{
+      const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+      const name=path==='/'?'index.html':path.slice(1);
+      if(!['GET','HEAD'].includes(req.method)||!allowed.has(name)||!types[extname(name)]){res.writeHead(404);res.end('Không tìm thấy trang.');return;}
+      const file=await realpath(resolve(root,name));
+      if(!file.startsWith(root+sep)){res.writeHead(404);res.end();return;}
+      const content=await readFile(file);
+      res.writeHead(200,{'Content-Type':types[extname(name)],'Content-Length':content.length});
+      res.end(req.method==='HEAD'?undefined:content);
+    }catch{res.writeHead(404);res.end('Không tìm thấy trang.');}
+  });
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const server=await createPreviewServer();
+  server.on('error',error=>{console.error('Không mở được bản xem trước: '+error.message);process.exitCode=1;});
+  server.listen(3000,'127.0.0.1',()=>console.log('TH luxsury: http://localhost:3000 · Đặt hàng qua Zalo / SMS 0367730151'));
+  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close());
 }

@@ -63,6 +63,3 @@
 @media (prefers-reduced-motion: reduce) {
   .collection-card, .collection-card-image { transition: none; }
 }
-@media print {
-  body[data-view='receipt'] .collections-section { display: none !important; }
-}

@@ -1,10 +1,9 @@
-/* Trợ lý tư vấn dựa trên dữ liệu cửa hàng. Mô hình AI thật dùng endpoint máy chủ tùy chọn. */
+/* Trợ lý tư vấn tự động theo danh mục, không cần máy chủ. */
 'use strict';
 
 const chatPanel = $('#support-chat');
 const chatLog = $('#chat-messages');
 const chatInput = $('#chat-input');
-const chatHistory = [];
 let chatSending = false;
 let chatInitialized = false;
 let lastChatProducts = [];
@@ -56,8 +55,6 @@ function appendChatMessage(role, text, details = {}) {
   row.append(bubble);
   chatLog.append(row);
   while (chatLog.children.length > 40) chatLog.firstElementChild.remove();
-  chatHistory.push({role:role === 'user' ? 'user' : 'assistant', content:text});
-  while (chatHistory.length > 12) chatHistory.shift();
   scrollChatToEnd();
 }
 
@@ -151,19 +148,18 @@ function recommendChatProducts(query) {
   const selected = matches.slice(0,3);
   if (!selected.length) return {text:'Mình chưa tìm thấy sản phẩm khớp điều kiện này trong danh mục. Ba mẹ thử mức giá khác hoặc nhắn Zalo để shop kiểm tra thêm nhé.',links:[{label:'Xem tất cả sản phẩm',url:'#category/all'},...contactLinks().slice(0,1)]};
   const scope = budget ? (budget.minimum ? ' từ ' : ' không quá ') + money(budget.value) : '';
-  return {text:'Mình gợi ý ' + selected.length + ' lựa chọn' + scope + ' cho ba mẹ. Giá và tình trạng mở bán được hiển thị trên từng sản phẩm; shop chỉ nhận đơn khi mặt hàng đã chốt giá và còn tồn kho.' + (weight ? '\nMình lọc theo khoảng cân nặng có sẵn trong mô tả; ba mẹ vẫn cần đối chiếu size trên bao bì.' : ''),products:selected,links:[{label:'Xem danh mục đầy đủ',url:'#category/' + (categories?.length === 1 ? categories[0] : categories ? 'diaper' : combo ? 'combo' : 'all')}]};
+  return {text:'Mình gợi ý ' + selected.length + ' lựa chọn' + scope + ' cho ba mẹ. Giá và tình trạng mở bán được hiển thị trên từng sản phẩm; ba mẹ nhắn Zalo hoặc SMS để shop xác nhận giá và tình trạng còn hàng.' + (weight ? '\nMình lọc theo khoảng cân nặng có sẵn trong mô tả; ba mẹ vẫn cần đối chiếu size trên bao bì.' : ''),products:selected,links:[{label:'Xem danh mục đầy đủ',url:'#category/' + (categories?.length === 1 ? categories[0] : categories ? 'diaper' : combo ? 'combo' : 'all')}]};
 }
 
 function buildCatalogReply(message) {
   const query = chatNormalize(message);
-  if(isOrderRequestMode()&&/dat hang|mua hang|thanh toan|chuyen khoan|\bqr\b/.test(query))return {text:'Ba mẹ có thể thêm sản phẩm vào giỏ và nhấn Thanh toán để gửi yêu cầu đặt hàng. Shop sẽ xác nhận nguồn hàng, giá và phí giao trước. Hiện chưa cần chuyển tiền; QR chỉ được mở sau khi shop xác nhận đơn.',links:[{label:'Đến giỏ hàng và gửi đơn',url:'#checkout'},...contactLinks().slice(0,1)]};
   if (/email|gmail|hop thu|thu dien tu/.test(query)) return {text:'Email liên hệ TH luxsury là ' + storeConfig.email + '. Ba mẹ có thể gửi câu hỏi hoặc mã đơn qua email. Các nút bên dưới mở cửa sổ soạn thư; ba mẹ kiểm tra nội dung rồi nhấn Gửi trong ứng dụng email.',links:[{label:'Gửi email cho shop ↗',url:storeConfig.emailUrl},{label:'Soạn thư bằng Gmail ↗',url:storeConfig.gmailUrl}]};
   if (/noi san xuat|san xuat o dau|xuat xu|nha may|soc son|nguon goc|xuong|san xuat/.test(query)) return sourceAnswer(query);
   if (/dia chi|ban do|google|\bmap\b|lotte|showroom|cua hang o dau|shop o dau|chi duong/.test(query)) return {text:getShopSettings().addressConfirmed?'Địa chỉ cửa hàng: '+getShopSettings().address+'. Vui lòng liên hệ trước khi ghé.':'Shop đang cập nhật địa chỉ thực tế. Ba mẹ liên hệ qua điện thoại hoặc email trước khi đến.',links:[{label:'Mở Google Maps ↗',url:getShopSettings().addressConfirmed?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(getShopSettings().address):'#contact'},...contactLinks()]};
   if (/zalo|lien he|so dien thoai|\bsdt\b|thac mac|nhan vien|tu van vien|hotline/.test(query)) return {text:'Ba mẹ liên hệ trực tiếp shop qua số ' + storeConfig.phoneDisplay + ' hoặc Zalo cùng số ' + storeConfig.phone + '. Mình để đường dẫn bên dưới để ba mẹ mở cuộc trò chuyện với shop nhé.',links:contactLinks()};
-  if (/giao hang|phi ship|freeship|van chuyen|ship/.test(query)) {const s=getShopSettings();return {text:s.deliveryText+'\nPhí tiêu chuẩn '+money(s.shippingFee)+'; miễn phí từ '+money(s.freeShippingFrom)+' tiền hàng trước giảm giá. Giao ưu tiên cộng '+money(s.expressExtra)+'. Xem tổng phí trước khi xác nhận đơn. '+(canPlaceOrders()?'Shop cập nhật mã vận đơn khi bàn giao cho đơn vị vận chuyển.':'Cửa hàng hiện chưa mở nhận đơn.'),links:[{label:'Đến thanh toán',url:'#checkout'},...contactLinks().slice(0,1)]};}
-  if (/ma giam|uu dai|chao30|khuyen mai/.test(query)) {const s=getShopSettings();return {text:'Mã '+s.promoCode+' giảm '+money(s.promoDiscount)+' cho tiền hàng từ '+money(s.promoMinimum)+'. Nhập mã tại trang Thanh toán và kiểm tra tổng tiền. '+(canPlaceOrders()?'Áp dụng theo cấu hình hiện tại của shop.':'Shop chưa mở nhận đơn; ưu đãi có thể thay đổi khi mở bán.'),links:[{label:'Áp dụng ở trang Thanh toán',url:'#checkout'},{label:'Xem combo tiết kiệm',url:'#category/combo'}]};}
-  if (/thanh toan|bien lai|hoa don|dat hang|in lai|luu pdf|chuyen khoan|ngan hang|vietqr|\bqr\b|tai khoan mb/.test(query)) return {text:'Ba mẹ nhấn Thanh toán cạnh Giỏ hàng và chọn MB Bank · VietQR. Sau khi tạo đơn, QR tự điền số tài khoản MB 0367730151, tổng tiền sau giảm giá và phí giao hàng, cùng nội dung riêng của đơn.\nKiểm tra tên người nhận trong ứng dụng ngân hàng trước khi xác nhận chuyển tiền. Nếu đã chuyển, liên hệ Zalo shop để xác nhận; website chưa tự kiểm tra tiền về. Biên lai có QR được lưu trên trình duyệt và có thể in hoặc lưu PDF.',links:[{label:'Thanh toán',url:'#checkout'},{label:'Đơn hàng & biên lai',url:'#orders'},...contactLinks().slice(0,1)]};
+  if (/giao hang|phi ship|freeship|van chuyen|ship/.test(query)) return {text:'Ba mẹ nhắn Zalo hoặc SMS tới '+storeConfig.phoneDisplay+' để shop xác nhận địa chỉ, phí và thời gian giao hàng.',links:contactLinks()};
+  if (/ma giam|uu dai|chao30|khuyen mai/.test(query)) return {text:'Ba mẹ gửi mã ưu đãi cho shop qua Zalo hoặc SMS khi đặt hàng. Shop sẽ xác nhận điều kiện áp dụng và tổng tiền.',links:contactLinks()};
+  if (/thanh toan|dat hang|mua hang|chuyen khoan|ngan hang/.test(query)) return {text:'Để đặt hàng hoặc thanh toán, ba mẹ vui lòng nhắn tin qua Zalo hoặc số điện thoại '+storeConfig.phoneDisplay+'. Có thể sao chép giỏ hàng rồi gửi cho shop. Shop sẽ xác nhận sản phẩm, địa chỉ nhận hàng và hướng dẫn thanh toán trực tiếp.',links:contactLinks()};
   if (/^(xin chao|chao|hello|hi|alo)[! .]*$/.test(query) || /ban la ai|giup gi|gioi thieu shop|gioi thieu cua hang/.test(query)) return {text:'Chào ba mẹ! TH luxsury có ' + products.length + ' sản phẩm bỉm, tã, khăn giấy và khăn ướt trong danh mục. Mình là trợ lý tư vấn tự động, hỗ trợ chọn sản phẩm, xem mức giá, địa chỉ và cách liên hệ shop.\nBa mẹ thử hỏi “khăn giấy dưới 100k”, “bỉm size M” hoặc “nơi sản xuất” nhé.',links:[{label:'Khám phá sản phẩm',url:'#category/all'},...contactLinks().slice(0,1)]};
   if (/cam on|thank/.test(query)) return {text:'TH luxsury cảm ơn ba mẹ ♡ Cần thêm thông tin, ba mẹ cứ hỏi mình hoặc nhắn Zalo cho shop nhé.',links:contactLinks().slice(0,1)};
   if (/cai nay|san pham nay|loai nay/.test(query) && lastChatProducts.length) {
@@ -174,24 +170,6 @@ function buildCatalogReply(message) {
   return {text:'Mình có thể hỗ trợ thông tin sản phẩm, giá tham khảo, nơi sản xuất, thanh toán và địa chỉ của TH luxsury. Ba mẹ cho mình biết đang cần bỉm, khăn giấy hay khăn ướt nhé.',links:[{label:'Xem danh mục sản phẩm',url:'#category/all'},...contactLinks().slice(0,1)]};
 }
 
-async function requestConfiguredAI(message) {
-  if (!storeConfig.chatEndpoint || !/^https?:$/.test(location.protocol)) return null;
-  const endpoint = new URL(storeConfig.chatEndpoint,location.href);
-  if (endpoint.origin !== location.origin) return null;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(),10000);
-  try {
-    const response = await fetch(endpoint.href, {
-      method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-      body:JSON.stringify({message,history:chatHistory.slice(-10),context:{store:storeConfig,pricesAreDemo:true,factoryAddressIsFictional:true,products:products.map(product=>({id:product.id,name:product.name,brand:product.brand||'Mây Bé',price:product.price,tags:product.tags,source:product.source||null}))}})
-    });
-    if (!response.ok) return null;
-    const result = await response.json();
-    return typeof result.reply === 'string' && result.reply.trim() ? {text:result.reply.trim().slice(0,4000)} : null;
-  } catch { return null; }
-  finally { clearTimeout(timer); }
-}
-
 async function sendSupportMessage(raw) {
   const message = raw.trim().slice(0,500);
   if (!message || chatSending) return;
@@ -200,7 +178,7 @@ async function sendSupportMessage(raw) {
   chatInput.value = '';
   appendChatMessage('user',message);
   try {
-    const reply = await requestConfiguredAI(message) || buildCatalogReply(message);
+    const reply = buildCatalogReply(message);
     appendChatMessage('assistant',reply.text,reply);
   } catch {
     appendChatMessage('assistant','Mình chưa xử lý được câu hỏi này. Ba mẹ nhắn Zalo để shop hỗ trợ trực tiếp nhé.',{links:contactLinks()});
@@ -223,5 +201,4 @@ document.addEventListener('click',event => {
 document.addEventListener('keydown',event => {
   if (event.key === 'Escape' && !chatPanel.hidden && !document.querySelector('dialog[open]')) closeSupportChat();
 });
-if (storeConfig.chatEndpoint) $('#chat-mode-note').textContent = 'Trợ lý dùng dữ liệu cửa hàng · Giá hiển thị là giá minh họa.';
 policies.privacy.content += '<span class="text-block">Hộp chat mặc định trả lời tự động từ danh mục tại trình duyệt, không gửi tin nhắn đến dịch vụ AI và không lưu lịch sử sau khi tải lại trang. Bản đồ Google nhúng và liên kết Zalo mở dịch vụ bên ngoài khi sử dụng.</span>';

@@ -1,8 +1,0 @@
-.git
-.vscode
-.env
-.env.*
-server-data
-tmp
-node_modules
-debug.log
