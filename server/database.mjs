@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 
-export function openDatabase(filename, shop) {
+export function openDatabase(filename, shop, {acceptOrderRequests=false}={}) {
   if(filename!==':memory:')mkdirSync(dirname(filename),{recursive:true});
   const db=new DatabaseSync(filename);
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
@@ -30,7 +30,7 @@ export function openDatabase(filename, shop) {
     if(!readSetting('secret'))putSetting('secret',randomBytes(32).toString('hex'));
     if(!readSetting('shop'))putSetting('shop',{
       name:shop.config.name,phone:shop.config.phone,email:shop.config.email||'nhoc41551@gmail.com',address:shop.config.showroomAddressConfirmed?shop.config.showroomAddress:'',factoryAddress:'',addressConfirmed:shop.config.showroomAddressConfirmed===true,
-      checkoutEnabled:false,acceptOrderRequests:false,policiesConfirmed:false,shippingFee:25000,freeShippingFrom:399000,expressExtra:20000,
+      checkoutEnabled:false,acceptOrderRequests:acceptOrderRequests===true,policiesConfirmed:false,shippingFee:25000,freeShippingFrom:399000,expressExtra:20000,
       promoCode:'CHAO30',promoMinimum:299000,promoDiscount:30000,
       deliveryText:'Thời gian và khu vực giao hàng được shop xác nhận khi tiếp nhận đơn.',
       returnsText:'Liên hệ shop qua điện thoại hoặc email để xác nhận điều kiện đổi trả trước khi gửi hàng. Shop cần công bố chính sách đã chốt trước khi mở bán.',

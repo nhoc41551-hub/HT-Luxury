@@ -39,7 +39,7 @@ function routeHash(){
   return document.body.dataset.pageRoute||'';
 }
 function routeUrl(hash){
-  if(!/^https?:$/.test(location.protocol)||!shopPlatform.online)return hash;
+  if(!/^https?:$/.test(location.protocol)||!shopPlatform.online||new URL(storeConfig.apiBaseUrl||location.origin).origin!==location.origin)return hash;
   if(/^#product\/\d+$/.test(hash))return '/products/'+hash.split('/')[1];
   if(hash==='#category/diaper')return '/bim-ta.html';
   if(hash==='#category/tissue')return '/giay-khan-uot.html';

@@ -15,12 +15,16 @@ const defaultRoot=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export async function createShopServer({env=process.env,root=defaultRoot,fetchImpl,filename}={}){
   root=await realpath(resolve(root));
-  const port=Number(env.PORT||3000),origin=new URL(env.PUBLIC_ORIGIN||'http://localhost:'+port).origin;
+  const port=Number(env.PORT||3000),origin=new URL(env.PUBLIC_ORIGIN||env.RENDER_EXTERNAL_URL||'http://localhost:'+port).origin;
   const secure=origin.startsWith('https:'),cookieName=secure?'__Host-th_session':'th_session';
   const seed=await loadShop(root);
-  const store=openDatabase(filename||resolve(root,env.DATABASE_PATH||'server-data/shop.sqlite'),seed);
+  const store=openDatabase(filename||resolve(root,env.DATABASE_PATH||'server-data/shop.sqlite'),seed,{acceptOrderRequests:env.INITIAL_ACCEPT_ORDER_REQUESTS==='true'});
   const notifications=createNotifications(store,{env,fetchImpl});
   const accounts=createAccounts(store,{emailEnabled:()=>notifications.emailEnabled,origin});
+  if(env.ADMIN_INITIAL_PASSWORD&&!store.db.prepare("SELECT id FROM users WHERE role='admin'").get()){
+    try{await accounts.bootstrap(env.ADMIN_EMAIL||seed.config.email,'Chủ shop TH luxsury',env.ADMIN_INITIAL_PASSWORD);}
+    catch(error){store.close();throw error;}
+  }
   const contacts=createContacts(store,notifications);
   const commerce=createCommerce(store,notifications,{origin});
   const limits=new Map();
@@ -52,7 +56,8 @@ export async function createShopServer({env=process.env,root=defaultRoot,fetchIm
     items:(order.items||[]).map(item=>({category:inferWebchuCategory(item.name),name:item.name,quantity:item.qty,unitPrice:item.price})),
     ...extra
   });
-  const cookie=(res,token,seconds)=>res.setHeader('Set-Cookie',`${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure?'; Secure':''}`);
+  const sameSite=secure&&allowedOrigins.size>1?'None':'Lax';
+  const cookie=(res,token,seconds)=>res.setHeader('Set-Cookie',`${cookieName}=${token}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${seconds}${secure?'; Secure':''}`);
   const identity=req=>{const pair=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='));return pair?.slice(cookieName.length+1)||'';};
   const requireUser=req=>{const user=accounts.session(identity(req));if(!user)throw new OrderError('Vui lòng đăng nhập.',401,'LOGIN_REQUIRED');return user;};
   function requireAdmin(req){const user=requireUser(req);if(user.role!=='admin')throw new OrderError('Bạn chưa có quyền quản trị.',403,'FORBIDDEN');if(user.mustChangePassword)throw new OrderError('Cần đổi mật khẩu quản trị ban đầu.',403,'PASSWORD_CHANGE_REQUIRED');return user;}
@@ -93,9 +98,12 @@ export async function createShopServer({env=process.env,root=defaultRoot,fetchIm
       const url=new URL(req.url,origin);let path;try{path=decodeURIComponent(url.pathname);}catch{throw new OrderError('Đường dẫn không hợp lệ.');}
       const method=req.method;
       if(path.startsWith('/api/')){
-        if(method==='OPTIONS'){res.writeHead(204,corsHeaders(req));return res.end();}
-        if(path==='/api/webchu/events'&&method==='GET'){const shop=store.readSetting('shop');return json(res,200,{online:true,shopName:shop.name,events:store.listWebchuEvents(100)});}
+        if(method==='OPTIONS'){
+          if(!allowedOrigins.has(String(req.headers.origin||'')))throw new OrderError('Tên miền chưa được phép kết nối.',403,'ORIGIN_NOT_ALLOWED');
+          res.writeHead(204,corsHeaders(req));return res.end();
+        }
         rate(req,path);
+        if(path==='/api/webchu/events'&&method==='GET'){requireAdmin(req);const shop=store.readSetting('shop');return json(res,200,{online:true,shopName:shop.name,events:store.listWebchuEvents(100)});}
         if(path==='/api/catalog'&&method==='GET')return json(res,200,commerce.publicCatalog());
         if(path==='/api/contact'&&method==='POST'){const result=contacts.submit(await readJSON(req));void notifications.processQueue();return json(res,202,result);}
         if(path==='/api/shop/status'&&method==='GET')return json(res,200,{online:true,checkoutEnabled:store.readSetting('shop').checkoutEnabled,emailEnabled:notifications.emailEnabled,orderNotifications:notifications.zaloEnabled});

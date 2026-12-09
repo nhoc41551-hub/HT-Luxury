@@ -97,7 +97,7 @@ Tài liệu dịch vụ: [Resend API](https://resend.com/docs/api-reference/emai
 
 GitHub Pages chỉ chạy HTML/CSS/JS, không chạy Node.js hoặc SQLite. Nếu frontend ở `nhoc41551-hub.github.io/HT-Luxury`, cần đặt máy chủ này trên một dịch vụ chạy Node (Render, Railway, VPS hoặc máy chủ riêng) và dùng URL HTTPS của máy chủ đó.
 
-Trong `js/store-config.js` (và bản đã build trong `public-site/js/store-config.js`), đặt `apiBaseUrl` thành URL backend, ví dụ `https://api.example.com`. Trên backend đặt:
+Trong [js/store-config.js](js/store-config.js), đặt `apiBaseUrl` thành URL backend, ví dụ `https://api.example.com`. Không sửa riêng bản `public-site` vì GitHub Actions sẽ tạo lại thư mục này từ mã nguồn. Trên backend đặt:
 
 ```env
 PUBLIC_ORIGIN=https://api.example.com
@@ -106,7 +106,23 @@ ALLOWED_ORIGINS=https://nhoc41551-hub.github.io
 
 Sau đó chạy `npm run build:static` rồi đẩy thư mục `public-site` lên GitHub Pages. Đơn hàng và địa chỉ sẽ được POST vào `/api/orders`, lưu trong SQLite và gửi thông báo theo cấu hình Gmail/Zalo trên máy chủ. URL GitHub Pages `maychu-HT-luxury` chỉ dùng làm `apiBaseUrl` nếu nó thực sự là backend có API; một GitHub Pages tĩnh sẽ không nhận được đơn.
 
-Có thể chạy `Ket-noi-website.cmd`: lệnh sẽ hỏi URL backend và origin frontend, tự cập nhật `apiBaseUrl` ở cả bản nguồn và `public-site`, cập nhật `ALLOWED_ORIGINS` trong `.env`, rồi mở máy chủ local.
+Có thể nhấp đúp [Ket-noi-website.cmd](Ket-noi-website.cmd): lệnh tự dùng Node 24 hoặc Node tích hợp của VS Code, hỏi URL backend, kiểm tra `/api/catalog` và CORS trước khi ghi `apiBaseUrl` vào bản nguồn. Nhập nhầm GitHub Pages, máy chủ tĩnh, API đang tắt nhận đơn hay CORS sai đều không thay đổi cấu hình. Lệnh không mở localhost thay cho backend công khai, không đổi thiết lập trên hosting từ xa và không gửi đơn thử chứa thông tin cá nhân.
+
+Sau khi lệnh thành công, commit và push thay đổi bằng Source Control trong VS Code. GitHub Actions tự build/deploy; không cần upload `public-site` thủ công. Nếu trình duyệt chặn cookie bên thứ ba, đặt hàng vãng lai vẫn dùng token biên lai; đăng nhập/quản trị trực tiếp trên tên miền backend.
+
+### Triển khai máy chủ bằng nút Render
+
+[Triển khai TH luxsury lên Render](https://render.com/deploy?repo=https://github.com/nhoc41551-hub/HT-Luxury)
+
+Cấu hình [render.yaml](render.yaml) đã chuẩn bị Node 24, kiểm tra sức khỏe, whitelist tên miền GitHub Pages và ổ đĩa bền vững lưu đơn. **Gói Starter và ổ đĩa là dịch vụ trả phí.** Nút chỉ mở màn hình xem cấu hình; cần tự đăng nhập và duyệt chi phí trên Render trước khi tạo tài nguyên. Không có tài nguyên hosting nào được tự tạo chỉ bằng việc push mã này lên GitHub.
+
+1. Mở nút trên, đăng nhập Render, chọn repo và xem lại chi phí. Nhập `ADMIN_INITIAL_PASSWORD` ít nhất 12 ký tự trực tiếp trong ô bí mật của Render, không commit mật khẩu vào GitHub.
+2. Sau khi triển khai thành công, lấy URL `https://...onrender.com` thực tế trong Dashboard. Ứng dụng tự dùng `RENDER_EXTERNAL_URL`; không đoán URL theo tên dịch vụ.
+3. Mở URL đó kèm `/admin`, đăng nhập bằng `nhoc41551@gmail.com` và mật khẩu vừa đặt, đổi mật khẩu khi được yêu cầu. Tài khoản/mật khẩu hiện có không bị ghi đè khi deploy lại.
+4. Nhấp đúp [Ket-noi-website.cmd](Ket-noi-website.cmd), nhập URL thật, sau đó commit/push cấu hình frontend. Cửa hàng nhận yêu cầu đặt hàng kèm địa chỉ vào SQLite. Mặc định chưa chốt giá/tồn kho nên khách **chờ shop xác nhận, chưa chuyển tiền**. Muốn mở QR thanh toán: xác nhận chính sách, giá và tồn kho thực tế trong quản trị rồi bật nhận đơn trực tuyến. Không tự khai tăng tồn kho để mở nút thanh toán.
+5. Để nhận thông báo khi không mở quản trị: thêm `RESEND_API_KEY` và `EMAIL_FROM` đã xác minh (hoặc cấu hình Gmail/Zalo theo phần trên) trong **Environment** của Render rồi deploy lại. Đơn vẫn lưu trong quản trị khi dịch vụ thông báo chưa cấu hình. Không nhập khóa vào JavaScript công khai.
+
+Tham khảo chính thức: [Deploy to Render](https://render.com/docs/deploy-to-render), [biến môi trường Render](https://render.com/docs/environment-variables).
 
 Chuẩn bị hosting hỗ trợ Node 24 và ổ đĩa bền vững, hoặc VPS có Docker Compose. Bạn cần tên miền thật; dự án không tự mua tên miền hoặc đăng ký hosting.
 

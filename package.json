@@ -7,7 +7,7 @@
     "build": "node server/build-pages.mjs",
     "build:static": "node server/build-static.mjs",
     "start": "node --env-file-if-exists=.env server/server.mjs",
-    "test": "node --test server/orders.test.mjs server/commerce.test.mjs server/http.test.mjs server/persistence.test.mjs server/assets.test.mjs server/purchase.test.mjs server/email.test.mjs server/contact-delivery.test.mjs",
+    "test": "node --test server/orders.test.mjs server/commerce.test.mjs server/http.test.mjs server/persistence.test.mjs server/assets.test.mjs server/purchase.test.mjs server/email.test.mjs server/contact-delivery.test.mjs server/connection.test.mjs",
     "admin:setup": "node --env-file-if-exists=.env server/setup-admin.mjs",
     "backup": "node --env-file-if-exists=.env server/backup.mjs",
     "zalo:chat-id": "node --env-file-if-exists=.env server/zalo-chat-id.mjs"

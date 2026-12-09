@@ -31,5 +31,7 @@ const storeConfig = Object.freeze({
   // {message, history, context} và trả JSON {reply}. Không đặt khóa API trong HTML/JS.
   // Để trống: trợ lý tự động chỉ trả lời theo danh mục và thông tin cửa hàng.
   chatEndpoint: '',
+  // URL gốc HTTPS của backend Node, không phải URL GitHub Pages.
+  // Dùng Ket-noi-website.cmd để kiểm tra API/CORS trước khi ghi URL.
   apiBaseUrl: ''
 });

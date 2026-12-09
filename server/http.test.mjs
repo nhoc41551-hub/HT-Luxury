@@ -7,14 +7,14 @@ import { createShopServer } from './http.mjs';
 import { sitePages } from './site-pages.mjs';
 const root=resolve(import.meta.dirname,'..');
 const order=(suffix='0123456789AB')=>({id:'MB-20261209-'+suffix,requestToken:'c'.repeat(64),customer:{name:'Khách kiểm tra',phone:'0901234567',email:'buyer@example.com',province:'Hà Nội',ward:'Phường kiểm tra',address:'Địa chỉ kiểm tra 123'},items:[{id:1,qty:2}],note:'Đơn kiểm thử, không giao hàng',payment:'transfer',delivery:'express',promoCode:'CHAO30',total:488000});
-async function fixture(run,{email=false}={}){
+async function fixture(run,{email=false,env={}}={}){
   const parent=join(root,'server-data');await mkdir(parent,{recursive:true});const dir=await mkdtemp(join(parent,'http-test-'));const sent=[];
-  const app=await createShopServer({root,filename:join(dir,'test.sqlite'),env:{PUBLIC_ORIGIN:'http://shop.test',...(email?{RESEND_API_KEY:'fake-key',EMAIL_FROM:'Shop <orders@example.com>'}:{})},fetchImpl:async(url,options)=>{sent.push({url,body:JSON.parse(options.body),headers:options.headers});return {ok:true,json:async()=>({id:'mock-mail-id'})};}});
+  const app=await createShopServer({root,filename:join(dir,'test.sqlite'),env:{PUBLIC_ORIGIN:'http://shop.test',...env,...(email?{RESEND_API_KEY:'fake-key',EMAIL_FROM:'Shop <orders@example.com>'}:{})},fetchImpl:async(url,options)=>{sent.push({url,body:JSON.parse(options.body),headers:options.headers});return {ok:true,json:async()=>({id:'mock-mail-id'})};}});
   app.store.putSetting('shop',{...app.store.readSetting('shop'),checkoutEnabled:true,address:'Địa chỉ kiểm thử 123',addressConfirmed:true,policiesConfirmed:true});app.store.db.prepare('UPDATE products SET active=1,stock=20 WHERE id IN (1,2,3,4,5,6,7,8)').run();
   await new Promise((resolve,reject)=>{app.server.once('error',reject);app.server.listen(0,'127.0.0.1',resolve);});
   const port=app.server.address().port;
   function client(){let cookie='';return async(path,{method='GET',body,token,origin='http://shop.test'}={})=>new Promise((resolve,reject)=>{
-    const headers={};if(cookie)headers.Cookie=cookie;if(body!==undefined){headers['Content-Type']='application/json';headers.Origin=origin;}if(token)headers['X-Order-Token']=token;
+    const headers={Origin:origin};if(cookie)headers.Cookie=cookie;if(body!==undefined)headers['Content-Type']='application/json';if(token)headers['X-Order-Token']=token;
     const request=http.request({hostname:'127.0.0.1',port,path,method,headers},response=>{const chunks=[];response.on('data',c=>chunks.push(c));response.on('end',()=>{if(response.headers['set-cookie'])cookie=response.headers['set-cookie'][0].split(';')[0];const text=Buffer.concat(chunks).toString('utf8');let data;try{data=JSON.parse(text);}catch{}resolve({status:response.statusCode,data,text,headers:response.headers,cookie});});});request.on('error',reject);request.setTimeout(10000,()=>request.destroy(new Error('HTTP test timeout')));if(body!==undefined)request.write(JSON.stringify(body));request.end();
   });}
   try{await run({app,sent,client});}finally{await app.close();const target=resolve(dir);if(!target.startsWith(resolve(parent)+sep)||!target.startsWith(join(parent,'http-test-')))throw new Error('Unsafe cleanup path');await rm(target,{recursive:true,force:true});}
@@ -85,3 +85,31 @@ await test('Quên mật khẩu gửi qua hàng đợi, token một lần, thu h�
 await test('Email xác nhận gửi đúng chủ shop/người mua, không tự gọi Zalo khi chưa cấu hình',()=>fixture(async({app,sent,client})=>{
   await client()('/api/orders',{method:'POST',body:order()});await app.notifications.processQueue();assert.equal(sent.length,2);assert.ok(sent.every(item=>item.url==='https://api.resend.com/emails'));assert.ok(sent.some(item=>item.body.to.includes('nhoc41551@gmail.com')));assert.ok(sent.some(item=>item.body.to.includes('buyer@example.com')));assert.ok(sent.every(item=>item.body.text.includes('488.000đ')));
 },{email:true}));
+
+await test('GitHub Pages gửi đơn/địa chỉ qua CORS, lấy biên lai bằng token; chỉ chủ shop xem được thông báo',()=>fixture(async({client})=>{
+  const guest=client(),origin='https://nhoc41551-hub.github.io';
+  const preflight=await guest('/api/orders',{method:'OPTIONS',origin});
+  assert.equal(preflight.status,204);
+  assert.equal(preflight.headers['access-control-allow-origin'],origin);
+  assert.equal(preflight.headers['access-control-allow-credentials'],'true');
+  assert.match(preflight.headers['access-control-allow-headers'],/X-Order-Token/);
+  assert.equal((await guest('/api/orders',{method:'OPTIONS',origin:'https://bad.invalid'})).status,403);
+  const placed=await guest('/api/orders',{method:'POST',origin,body:order()});
+  assert.equal(placed.status,201);
+  assert.equal(placed.headers['access-control-allow-origin'],origin);
+  const receipt=await guest('/api/orders/'+order().id,{origin,token:placed.data.order.receiptToken});
+  assert.equal(receipt.status,200);
+  assert.equal(receipt.data.order.customer.address,order().customer.address);
+  assert.equal((await guest('/api/webchu/events',{origin})).status,401);
+  const owner=client();
+  const login=await owner('/api/auth/login',{method:'POST',origin:'https://api.shop.test',body:{email:'owner@example.test',password:'Test-owner-password-123'}});
+  assert.equal(login.status,200);
+  assert.match(login.headers['set-cookie'][0],/SameSite=None/);
+  assert.match(login.headers['set-cookie'][0],/Secure/);
+  assert.equal((await owner('/api/webchu/events',{origin})).status,403);
+  await owner('/api/auth/password',{method:'POST',origin:'https://api.shop.test',body:{currentPassword:'Test-owner-password-123',newPassword:'Changed-owner-password-456'}});
+  await owner('/api/auth/login',{method:'POST',origin:'https://api.shop.test',body:{email:'owner@example.test',password:'Changed-owner-password-456'}});
+  const events=await owner('/api/webchu/events',{origin:'https://api.shop.test'});
+  assert.equal(events.status,200);
+  assert.ok(events.data.events.some(event=>event.orderId===order().id&&event.address.includes(order().customer.address)));
+},{env:{PUBLIC_ORIGIN:'https://api.shop.test',ALLOWED_ORIGINS:'https://nhoc41551-hub.github.io',ADMIN_EMAIL:'owner@example.test',ADMIN_INITIAL_PASSWORD:'Test-owner-password-123'}}));
