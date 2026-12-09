@@ -1,0 +1,24 @@
+.order-notification { border: 1px solid #dce8f7; background: #f7fbff; border-radius: 14px; padding: 24px; margin: 22px auto; max-width: 940px; }
+.order-notification.is-received { border-color: #cde4d5; background: #f3faf5; }
+.order-notification-header { display: flex; align-items: flex-start; gap: 15px; }
+.order-zalo-mark { flex-shrink: 0; display: grid; place-items: center; width: 49px; height: 49px; border-radius: 15px; background: #0573ed; color: #fff; font-size: 14px; font-weight: 800; }
+.order-notification-title { font-size: 21px; margin-bottom: 8px; }
+.order-notification-note { display: block; color: #607389; font-size: 11px; line-height: 1.9; }
+.order-notification-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.order-notification-actions > .button { font-size: 10px; padding: 11px 15px; }
+.order-notification-actions > .order-zalo-link { background: #0573ed; border-color: #0573ed; }
+.order-message-details { margin-top: 17px; }
+.order-message-toggle { color: #42698e; cursor: pointer; font-size: 10px; font-weight: 700; }
+.order-zalo-message { width: 100%; font-family: inherit; font-size: 11px; line-height: 1.9; margin-top: 12px; resize: vertical; background: #fff; }
+.order-notification-footnote { color: #7c8a9b; display: block; font-size: 9px; line-height: 1.9; margin-top: 15px; }
+@media (max-width:560px) {
+  .order-notification { padding: 17px 14px; }
+  .order-notification-header { gap: 11px; }
+  .order-zalo-mark { width: 39px; height: 39px; border-radius: 12px; font-size: 12px; }
+  .order-notification-title { font-size: 18px; }
+  .order-notification-note { font-size: 10px; }
+  .order-notification-actions { flex-direction: column; }
+  .order-notification-actions > .button { justify-content: center; }
+  .order-zalo-message { font-size: 10px; }
+}
+@media print { .order-notification { display: none !important; } }

@@ -1,0 +1,15 @@
+.store-email-contact { display: grid; gap: 9px; margin-top: 20px; padding-top: 19px; border-top: 1px solid var(--line); }
+.store-email-label { color: var(--muted); font-size: 8px; letter-spacing: 1px; font-weight: 700; }
+.store-email-address { color: var(--ink); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.store-email-actions { display: flex; flex-wrap: wrap; gap: 18px; }
+.store-email-actions > .text-link { font-size: 10px; }
+.footer-email { overflow-wrap: anywhere; }
+.order-notification-actions > .order-email-link { color: #624c68; background: #fff; border-color: #d9cde0; }
+.order-email-note { display: block; color: #758295; font-size: 9px; line-height: 1.9; margin-top: 11px; }
+.receipt-shop-contact > .receipt-email-link { color: inherit; font-size: inherit; text-decoration: none; }
+@media (max-width:560px) {
+  .store-email-address { font-size: 14px; }
+  .store-email-label { font-size: 7px; }
+  .store-email-actions > .text-link { font-size: 9px; }
+}
+@media print { .receipt-email-link { color: #333; text-decoration: none; } }

@@ -1,0 +1,18 @@
+MÂY BÉ — IMAGE GENERATION PROMPTS
+Generated with the built-in image_gen tool. Five original fictional brand assets for this website demo, saved beside this file.
+
+hero-baby.png
+Use case: ads-marketing. Create a premium photorealistic wide ecommerce hero photograph for a Vietnamese baby diaper and tissue store. Wide 3:2 composition. An adorable happy Asian baby around 8 months old wearing a white cotton romper, sitting on a soft cream quilt at right, with a soft peach teddy bear, small pastel peach and sage diaper packages with simple cloud artwork, a white tissue box and folded muslin cloth beside the baby. Soft daylight, warm pale pink and ivory nursery background, elegant gentle editorial product photography, realistic materials, high quality. Left half mostly quiet pale warm pink negative space to place HTML headline over it. No text, no watermark, no other people.
+
+diaper-pink.png
+Use case: product-mockup. Asset type: square product catalog photograph. A single upright premium baby pull-up diaper bag, soft blush pink and white packaging, original fictional brand text 'Mây Bé', small smiling cloud illustration, clear text 'AIR SOFT', size 'M' and '64', tiny diaper illustration. Three-quarter front view, full package, centered on pure white studio background, subtle contact shadow. Refined realistic ecommerce product photography. No real brand, no watermark.
+
+diaper-green.png
+Use case: product-mockup. Asset type: square product catalog photograph. A single upright premium baby tape diaper bag, soft sage green and cream packaging, original fictional brand text 'Mây Bé', sweet bunny line drawing, clear text 'NATURAL', size 'S' and '80', tiny diaper illustration. Three-quarter front view, full package, centered on pure white studio background, subtle contact shadow. Refined realistic ecommerce product photography. No real brand, no watermark.
+
+tissue.png
+Use case: product-mockup. Asset type: square product catalog photograph. A premium soft facial tissue rectangular box and a second box behind it, cream and light pastel peach packaging, original fictional brand text 'Mây Bé', botanical cotton flower illustration, one delicate white tissue emerging from the top, text 'COTTON SOFT'. Three-quarter front view, full product centered on pure white studio background, soft contact shadow. Elegant realistic ecommerce product photography. No real brand, no watermark.
+
+wipes.png
+Use case: product-mockup. Asset type: square product catalog photograph. A single horizontal resealable baby wet wipes soft package, pastel lavender and white packaging with white plastic flip lid, original fictional brand text 'Mây Bé', simple smiling cloud illustration, clear text 'PURE WATER' and '80', little water drop illustration. Three-quarter elevated front view, full package centered on pure white studio background, subtle contact shadow. Elegant realistic ecommerce product photography. No real brand, no watermark.
+

@@ -1,0 +1,16 @@
+/* Dữ liệu mẫu có thể thay bằng API khi kết nối hệ thống bán hàng. */
+'use strict';
+
+const products = [
+  {id:1,name:'Bỉm tã quần Mây Bé Air Soft size M · 64 miếng',line:'Air Soft',category:'pants',image:'diaper-pink.png',price:249000,oldPrice:319000,unit:'1 gói',tags:['M · 6–11 kg','64 miếng'],rating:'4.9',reviews:128,sold:184,popularity:98,quantity:1,description:'Dòng tã quần Air Soft với thiết kế co giãn linh hoạt, đồng hành cùng những giờ vui chơi của bé. Chọn kích cỡ theo cân nặng và hướng dẫn trên bao bì.'},
+  {id:2,name:'Bỉm tã dán Mây Bé Natural size S · 80 miếng',line:'Natural',category:'tape',image:'diaper-green.png',price:269000,oldPrice:339000,unit:'1 gói',tags:['S · 4–8 kg','80 miếng'],rating:'4.9',reviews:96,sold:136,popularity:96,quantity:1,description:'Tã dán Natural có phần đai điều chỉnh tiện lợi cho những ngày chăm bé nhỏ. Ba mẹ kiểm tra độ vừa vặn ở eo, đùi và thay tã khi cần.'},
+  {id:3,name:'Khăn giấy Mây Bé Cotton Soft · Bộ 2 hộp',line:'Cotton Soft',category:'paper',image:'tissue.png',price:59000,oldPrice:79000,unit:'bộ 2 hộp',tags:['Giấy hộp','2 hộp / bộ'],rating:'4.8',reviews:214,sold:262,popularity:94,quantity:1,description:'Bộ hai hộp khăn giấy Cotton Soft với chất giấy mềm và thiết kế nhẹ nhàng cho không gian gia đình. Bảo quản ở nơi khô ráo, tránh ẩm và ánh nắng trực tiếp.'},
+  {id:4,name:'Khăn ướt Mây Bé Pure Water · 80 tờ',line:'Pure Water',category:'wipes',image:'wipes.png',price:35000,oldPrice:45000,unit:'1 gói',tags:['Có nắp đậy','80 tờ'],rating:'4.9',reviews:187,sold:228,popularity:92,quantity:1,description:'Khăn ướt Pure Water với nắp đóng mở tiện lợi, dễ mang theo trong túi đồ của bé. Đóng kín sau mỗi lần sử dụng và đọc kỹ hướng dẫn trên bao bì.'},
+  {id:5,name:'Combo 2 gói bỉm quần Air Soft M · 128 miếng',line:'Air Soft',category:'pants',image:'diaper-pink.png',price:479000,oldPrice:638000,unit:'combo 2 gói',tags:['M · 6–11 kg','2 × 64 miếng'],rating:'4.9',reviews:76,sold:92,popularity:90,quantity:2,description:'Combo hai gói tã quần Air Soft size M, mỗi gói 64 miếng. Lựa chọn tiện lợi để ba mẹ chuẩn bị đồ dùng cho bé với mức giá tiết kiệm hơn.'},
+  {id:6,name:'Combo 2 gói bỉm dán Natural S · 160 miếng',line:'Natural',category:'tape',image:'diaper-green.png',price:519000,oldPrice:678000,unit:'combo 2 gói',tags:['S · 4–8 kg','2 × 80 miếng'],rating:'4.9',reviews:63,sold:81,popularity:88,quantity:2,description:'Combo hai gói tã dán Natural size S, mỗi gói 80 miếng. Kiểm tra cân nặng và nhu cầu thực tế của bé trước khi đặt combo.'},
+  {id:7,name:'Combo 3 bộ khăn giấy Cotton Soft · 6 hộp',line:'Cotton Soft',category:'paper',image:'tissue.png',price:169000,oldPrice:237000,unit:'combo 6 hộp',tags:['Giấy hộp','3 bộ · 6 hộp'],rating:'4.8',reviews:103,sold:152,popularity:86,quantity:3,description:'Ba bộ khăn giấy Cotton Soft, tổng cộng sáu hộp, cho những nhu cầu sử dụng hằng ngày của gia đình. Để nơi khô thoáng và giữ bao bì sạch.'},
+  {id:8,name:'Combo 3 gói khăn ướt Pure Water · 240 tờ',line:'Pure Water',category:'wipes',image:'wipes.png',price:99000,oldPrice:135000,unit:'combo 3 gói',tags:['Có nắp đậy','3 × 80 tờ'],rating:'4.9',reviews:142,sold:196,popularity:84,quantity:3,description:'Combo ba gói khăn ướt Pure Water, mỗi gói 80 tờ. Nhỏ gọn để ba mẹ bố trí ở nhà, trong xe đẩy và túi đồ khi ra ngoài.'},
+  ...additionalProducts,
+  ...collectionBundles
+];
+

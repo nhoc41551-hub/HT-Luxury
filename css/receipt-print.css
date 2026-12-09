@@ -1,0 +1,32 @@
+/* Thu gọn phần in để đơn ngắn và QR có thể cùng nằm trên một tờ A4. */
+@media print {
+  body[data-view='receipt'] .receipt-paper-header { padding-bottom: 12px; }
+  body[data-view='receipt'] .receipt-brand { font-size: 26px; }
+  body[data-view='receipt'] .receipt-document-heading { padding: 12px 0; }
+  body[data-view='receipt'] .receipt-document-title { font-size: 21px; margin-bottom: 4px; }
+  body[data-view='receipt'] .receipt-created { margin-top: 3px; }
+  body[data-view='receipt'] .receipt-customer-grid { margin-bottom: 12px; padding-bottom: 12px; }
+  body[data-view='receipt'] .receipt-section-label { margin-bottom: 5px; }
+  body[data-view='receipt'] .receipt-detail-line { line-height: 1.6; }
+  body[data-view='receipt'] .receipt-table th,
+  body[data-view='receipt'] .receipt-table td { padding: 7px 8px; }
+  body[data-view='receipt'] .receipt-bottom-grid { padding-top: 12px; }
+  body[data-view='receipt'] .receipt-demo-text { margin-top: 6px; line-height: 1.6; }
+  body[data-view='receipt'] .receipt-totals > div { margin-bottom: 5px; }
+  body[data-view='receipt'] .receipt-totals > .receipt-grand-total { padding-top: 8px; margin-top: 8px; }
+  body[data-view='receipt'] .receipt-thanks { margin-top: 12px; padding-top: 8px; font-size: 11px; }
+  body[data-view='receipt'] .bank-transfer-card { padding: 12px; margin-top: 12px; }
+  body[data-view='receipt'] .bank-transfer-steps,
+  body[data-view='receipt'] .bank-confirmation-note,
+  body[data-view='receipt'] .bank-amount-note { display: none !important; }
+  body[data-view='receipt'] .bank-transfer-heading { margin-bottom: 10px; }
+  body[data-view='receipt'] .bank-transfer-title { font-size: 16px; }
+  body[data-view='receipt'] .bank-amount { font-size: 22px; }
+  body[data-view='receipt'] .bank-amount-note { margin-bottom: 6px; font-size: 8px; line-height: 1.5; }
+  body[data-view='receipt'] .bank-transfer-row { padding: 5px 0; row-gap: 2px; }
+  body[data-view='receipt'] .bank-recipient-note { margin-top: 6px; line-height: 1.6; }
+  body[data-view='receipt'] .bank-transfer-steps { padding-top: 8px; margin-top: 8px; gap: 3px; }
+  body[data-view='receipt'] .bank-step-number { width: 16px; height: 16px; font-size: 8px; }
+  body[data-view='receipt'] .bank-confirmation-note { margin-top: 10px; padding: 8px; gap: 5px; }
+  body[data-view='receipt'] .bank-confirmation-note > span { line-height: 1.5; }
+}
